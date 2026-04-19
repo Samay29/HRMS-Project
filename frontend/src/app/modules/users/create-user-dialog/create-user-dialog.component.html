@@ -1,0 +1,37 @@
+<h2 mat-dialog-title>Create User Account</h2>
+<mat-dialog-content>
+  <div *ngIf="loading" style="display: flex; justify-content: center; padding: 20px;">
+    <mat-spinner diameter="40"></mat-spinner>
+  </div>
+
+  <form [formGroup]="form" *ngIf="!loading" style="display: flex; flex-direction: column; gap: 12px; margin-top: 12px;">
+    <mat-form-field appearance="outline">
+      <mat-label>Employee</mat-label>
+      <mat-select formControlName="employeeId">
+        <mat-option *ngFor="let emp of employees" [value]="emp.id">
+          {{emp.firstName}} {{emp.lastName}} ({{emp.employeeId}})
+        </mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Username</mat-label>
+      <input matInput formControlName="username" placeholder="e.g. john.doe">
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Roles</mat-label>
+      <mat-select multiple formControlName="roleIds">
+        <mat-option *ngFor="let role of roles" [value]="role.id">
+          {{role.name}}
+        </mat-option>
+      </mat-select>
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close [disabled]="saving">Cancel</button>
+  <button mat-raised-button color="primary" (click)="submit()" [disabled]="form.invalid || saving || loading">
+    {{saving ? 'Creating...' : 'Create User'}}
+  </button>
+</mat-dialog-actions>

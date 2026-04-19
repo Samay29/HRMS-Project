@@ -1,0 +1,27 @@
+<div class="sidebar">
+  <div class="sidebar-header">
+    <h2>HRMS</h2>
+    <p class="user-info">{{ user?.username }}</p>
+    <small>{{ user?.roles?.[0]?.name }}</small>
+  </div>
+
+  <nav class="sidebar-nav">
+    <mat-nav-list>
+      <a mat-list-item 
+         *ngFor="let item of menuItems"
+         [routerLink]="item.route"
+         [class.active]="isActive(item.route)"
+         routerLinkActive="active">
+        <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
+        <span matListItemTitle>{{ item.label }}</span>
+      </a>
+    </mat-nav-list>
+  </nav>
+
+  <div class="sidebar-footer">
+    <button mat-raised-button color="warn" (click)="logout()" class="logout-btn">
+      <mat-icon>exit_to_app</mat-icon>
+      Logout
+    </button>
+  </div>
+</div>

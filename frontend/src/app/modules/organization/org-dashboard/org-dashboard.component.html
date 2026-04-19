@@ -1,0 +1,109 @@
+<div class="org-container p-4">
+  <h2 class="mb-4">Organization Structure</h2>
+
+  <mat-tab-group class="mat-elevation-z2 bg-white br-8 custom-tabs">
+    <!-- Departments -->
+    <mat-tab label="Departments">
+      <div class="p-4">
+        <div class="form-row align-items-center flex-gap">
+          <mat-form-field appearance="outline"><mat-label>Name</mat-label><input matInput [(ngModel)]="newDept.name"></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Code</mat-label><input matInput [(ngModel)]="newDept.code"></mat-form-field>
+          <button mat-raised-button color="primary" (click)="addDepartment()" [disabled]="!newDept.name || !newDept.code">Add Department</button>
+        </div>
+
+        <table mat-table [dataSource]="departments" class="w-100">
+          <ng-container matColumnDef="name"><th mat-header-cell *matHeaderCellDef>Name</th><td mat-cell *matCellDef="let el">{{el.name}}</td></ng-container>
+          <ng-container matColumnDef="code"><th mat-header-cell *matHeaderCellDef>Code</th><td mat-cell *matCellDef="let el">{{el.code}}</td></ng-container>
+          <ng-container matColumnDef="actions"><th mat-header-cell *matHeaderCellDef>Actions</th><td mat-cell *matCellDef="let el"><button mat-icon-button color="warn" (click)="deleteDepartment(el.id)"><mat-icon>delete</mat-icon></button></td></ng-container>
+          <tr mat-header-row *matHeaderRowDef="deptColumns"></tr><tr mat-row *matRowDef="let row; columns: deptColumns;"></tr>
+        </table>
+      </div>
+    </mat-tab>
+
+    <!-- Teams -->
+    <mat-tab label="Teams">
+      <div class="p-4">
+        <div class="form-row align-items-center flex-gap">
+          <mat-form-field appearance="outline"><mat-label>Name</mat-label><input matInput [(ngModel)]="newTeam.name"></mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Department</mat-label>
+            <select matNativeControl [(ngModel)]="newTeam.departmentId">
+              <option *ngFor="let d of departments" [value]="d.id">{{ d.name }}</option>
+            </select>
+          </mat-form-field>
+          <button mat-raised-button color="primary" (click)="addTeam()" [disabled]="!newTeam.name || !newTeam.departmentId">Add Team</button>
+        </div>
+
+        <table mat-table [dataSource]="teams" class="w-100">
+          <ng-container matColumnDef="name"><th mat-header-cell *matHeaderCellDef>Name</th><td mat-cell *matCellDef="let el">{{el.name}}</td></ng-container>
+          <ng-container matColumnDef="department"><th mat-header-cell *matHeaderCellDef>Department</th><td mat-cell *matCellDef="let el">{{el.department?.name}}</td></ng-container>
+          <ng-container matColumnDef="actions"><th mat-header-cell *matHeaderCellDef>Actions</th><td mat-cell *matCellDef="let el"><button mat-icon-button color="warn" (click)="deleteTeam(el.id)"><mat-icon>delete</mat-icon></button></td></ng-container>
+          <tr mat-header-row *matHeaderRowDef="teamColumns"></tr><tr mat-row *matRowDef="let row; columns: teamColumns;"></tr>
+        </table>
+      </div>
+    </mat-tab>
+
+    <!-- Positions -->
+    <mat-tab label="Positions &amp; Roles">
+      <div class="p-4">
+        <div class="form-row align-items-center flex-gap">
+          <mat-form-field appearance="outline"><mat-label>Title</mat-label><input matInput [(ngModel)]="newPos.title"></mat-form-field>
+          <mat-form-field appearance="outline" style="width: 100px;"><mat-label>Level</mat-label><input matInput type="number" [(ngModel)]="newPos.level"></mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Department</mat-label>
+            <select matNativeControl [(ngModel)]="newPos.departmentId">
+              <option [value]="undefined">None (Global)</option>
+              <option *ngFor="let d of departments" [value]="d.id">{{ d.name }}</option>
+            </select>
+          </mat-form-field>
+          <button mat-raised-button color="primary" (click)="addPosition()" [disabled]="!newPos.title">Add Role</button>
+        </div>
+
+        <table mat-table [dataSource]="positions" class="w-100">
+          <ng-container matColumnDef="title"><th mat-header-cell *matHeaderCellDef>Title</th><td mat-cell *matCellDef="let el">{{el.title}}</td></ng-container>
+          <ng-container matColumnDef="level"><th mat-header-cell *matHeaderCellDef>Hierarchy Level</th><td mat-cell *matCellDef="let el">{{el.level}}</td></ng-container>
+          <ng-container matColumnDef="department"><th mat-header-cell *matHeaderCellDef>Department Specific</th><td mat-cell *matCellDef="let el">{{el.department?.name || 'Global'}}</td></ng-container>
+          <ng-container matColumnDef="actions"><th mat-header-cell *matHeaderCellDef>Actions</th><td mat-cell *matCellDef="let el"><button mat-icon-button color="warn" (click)="deletePosition(el.id)"><mat-icon>delete</mat-icon></button></td></ng-container>
+          <tr mat-header-row *matHeaderRowDef="posColumns"></tr><tr mat-row *matRowDef="let row; columns: posColumns;"></tr>
+        </table>
+      </div>
+    </mat-tab>
+
+    <!-- Org Chart -->
+    <mat-tab label="Reporting Hierarchy">
+      <div class="p-4 tree-bg">
+        <div *ngIf="orgChart.length === 0" class="text-center text-muted p-5">
+          <mat-icon style="font-size: 48px; width: 48px; height: 48px; color: #ccc;">account_tree</mat-icon>
+          <p>No reporting hierarchy found. Ensure employees have managers assigned.</p>
+        </div>
+        
+        <div class="org-tree" *ngFor="let rootNode of orgChart">
+          <ng-container *ngTemplateOutlet="orgNodeTemplate; context: { $implicit: rootNode }"></ng-container>
+        </div>
+      </div>
+    </mat-tab>
+  </mat-tab-group>
+
+  <!-- Recursive Template for Tree -->
+  <ng-template #orgNodeTemplate let-node>
+    <div class="org-node">
+      <div class="node-card mat-elevation-z1">
+        <div class="node-avatar">{{ node.name | slice:0:1 }}</div>
+        <div class="node-details">
+          <div class="node-name">{{ node.name }}</div>
+          <div class="node-title">{{ node.title }}</div>
+        </div>
+      </div>
+      
+      <div class="node-children" *ngIf="node.children?.length">
+        <div class="child-connector"></div>
+        <div class="child-items">
+          <div *ngFor="let child of node.children" class="child-item">
+            <ng-container *ngTemplateOutlet="orgNodeTemplate; context: { $implicit: child }"></ng-container>
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-template>
+
+</div>

@@ -1,0 +1,28 @@
+.sidenav-container {
+  height: 100vh;
+}
+
+.sidenav {
+  width: 250px;
+}
+
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+
+  .toolbar-title {
+    margin-left: 16px;
+    font-size: 18px;
+  }
+
+  .spacer {
+    flex: 1 1 auto;
+  }
+}
+
+.content {
+  padding: 0;
+  min-height: calc(100vh - 64px);
+  background-color: #f5f5f5;
+}

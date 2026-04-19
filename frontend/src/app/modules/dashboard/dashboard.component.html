@@ -1,0 +1,183 @@
+<div class="dashboard-wrapper">
+  <!-- Header -->
+  <div class="dash-header">
+    <div>
+      <h1 class="dash-greeting">Welcome back, <span class="accent">{{ user?.username }}</span> 👋</h1>
+      <p class="dash-subtitle">Here's what's happening with your team today</p>
+    </div>
+    <div style="display:flex; gap:10px; align-items:center;">
+      <button mat-stroked-button (click)="loadDashboardData()">
+        <mat-icon>refresh</mat-icon> Refresh
+      </button>
+    </div>
+  </div>
+
+  <div *ngIf="loading" class="loading-center">
+    <mat-spinner diameter="50"></mat-spinner>
+    <p>Loading dashboard…</p>
+  </div>
+
+  <ng-container *ngIf="!loading">
+    <!-- KPI Cards -->
+    <div class="kpi-grid">
+      <mat-card class="kpi-card blue" matTooltip="Total registered employees">
+        <mat-card-content>
+          <div class="kpi-icon"><mat-icon>people</mat-icon></div>
+          <div class="kpi-text">
+            <h2>{{ stats.totalEmployees }}</h2>
+            <p>Total Employees</p>
+            <small>{{ stats.activeEmployees }} Active &nbsp;·&nbsp; {{ stats.onLeaveEmployees }} On Leave</small>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="kpi-card green" matTooltip="Your total available leave days this year">
+        <mat-card-content>
+          <div class="kpi-icon"><mat-icon>event_available</mat-icon></div>
+          <div class="kpi-text">
+            <h2>{{ stats.myLeaveBalance }}</h2>
+            <p>My Leave Balance</p>
+            <small>Days available ({{ currentYear }})</small>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="kpi-card orange" matTooltip="Employees currently on approved leave">
+        <mat-card-content>
+          <div class="kpi-icon"><mat-icon>event_busy</mat-icon></div>
+          <div class="kpi-text">
+            <h2>{{ stats.onLeaveEmployees }}</h2>
+            <p>On Leave Today</p>
+            <small>Currently unavailable</small>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="kpi-card red" matTooltip="Leave applications waiting for approval" [class.pulse]="stats.pendingApprovals > 0">
+        <mat-card-content>
+          <div class="kpi-icon"><mat-icon>pending_actions</mat-icon></div>
+          <div class="kpi-text">
+            <h2>{{ stats.pendingApprovals }}</h2>
+            <p>Pending Approvals</p>
+            <small>Requires attention</small>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="charts-row">
+      <!-- Leave Trend Bar Chart -->
+      <mat-card class="chart-card">
+        <mat-card-header>
+          <mat-card-title>
+            <mat-icon style="vertical-align:middle; margin-right:6px; color:#3f51b5">trending_up</mat-icon>
+            Leave Applications – Last 6 Months
+          </mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <canvas baseChart
+            [data]="barChartData"
+            [options]="barChartOptions"
+            [type]="barChartType"
+            style="max-height: 220px;">
+          </canvas>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Leave Status Doughnut -->
+      <mat-card class="chart-card chart-card--small">
+        <mat-card-header>
+          <mat-card-title>
+            <mat-icon style="vertical-align:middle; margin-right:6px; color:#4caf50">donut_large</mat-icon>
+            Leave Status Breakdown
+          </mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <canvas baseChart
+            [data]="doughnutChartData"
+            [options]="doughnutChartOptions"
+            [type]="doughnutChartType"
+            style="max-height: 220px;">
+          </canvas>
+          <div class="donut-labels">
+            <span class="dot orange"></span> Pending: {{ stats.leaveStats.pending }}&nbsp;&nbsp;
+            <span class="dot green"></span> Approved: {{ stats.leaveStats.approved }}&nbsp;&nbsp;
+            <span class="dot red"></span> Rejected: {{ stats.leaveStats.rejected }}
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <!-- Bottom Row: Recent Activities + Quick Actions -->
+    <div class="bottom-row">
+      <!-- Recent Activities -->
+      <mat-card class="activity-card">
+        <mat-card-header>
+          <mat-card-title>
+            <mat-icon style="vertical-align:middle; margin-right:6px; color:#9c27b0">history</mat-icon>
+            Recent Activities
+          </mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div *ngIf="stats.recentActivities.length === 0" class="empty-state">
+            <mat-icon>info</mat-icon><p>No recent activity</p>
+          </div>
+          <div class="activity-list" *ngIf="stats.recentActivities.length > 0">
+            <div *ngFor="let act of stats.recentActivities" class="activity-item">
+              <div class="act-icon" [style.background]="getActivityColor(act.action)">
+                <mat-icon>{{ getActivityIcon(act.action) }}</mat-icon>
+              </div>
+              <div class="act-body">
+                <p class="act-text">
+                  <strong>{{ act.action }}</strong> on <em>{{ act.resource }}</em>
+                  <ng-container *ngIf="act.resourceId"> ({{ act.resourceId | slice:0:8 }}…)</ng-container>
+                </p>
+                <small class="act-time">{{ formatTime(act.createdAt) }}</small>
+              </div>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Quick Actions -->
+      <mat-card class="quick-card">
+        <mat-card-header>
+          <mat-card-title>
+            <mat-icon style="vertical-align:middle; margin-right:6px; color:#ff5722">flash_on</mat-icon>
+            Quick Actions
+          </mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="quick-grid">
+            <button mat-raised-button class="qa-btn qa-blue" (click)="navigate('/employees')">
+              <mat-icon>people</mat-icon>
+              <span>Employees</span>
+            </button>
+            <button mat-raised-button class="qa-btn qa-green" (click)="navigate('/leave/apply')">
+              <mat-icon>event</mat-icon>
+              <span>Apply Leave</span>
+            </button>
+            <button mat-raised-button class="qa-btn qa-purple" (click)="navigate('/leave/approvals')">
+              <mat-icon>approval</mat-icon>
+              <span>Approvals</span>
+              <span class="badge" *ngIf="stats.pendingApprovals > 0">{{ stats.pendingApprovals }}</span>
+            </button>
+            <button mat-raised-button class="qa-btn qa-orange" (click)="navigate('/reports')">
+              <mat-icon>assessment</mat-icon>
+              <span>Reports</span>
+            </button>
+            <button mat-raised-button class="qa-btn qa-teal" (click)="navigate('/leave/calendar')">
+              <mat-icon>calendar_today</mat-icon>
+              <span>Calendar</span>
+            </button>
+            <button mat-raised-button class="qa-btn qa-red" (click)="navigate('/users')">
+              <mat-icon>manage_accounts</mat-icon>
+              <span>Users</span>
+            </button>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </ng-container>
+</div>

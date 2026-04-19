@@ -1,0 +1,99 @@
+.my-leaves-container {
+  padding: 20px;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+
+  h1 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 500;
+  }
+
+  button mat-icon {
+    margin-right: 8px;
+  }
+}
+
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 60px 20px;
+
+  p {
+    margin-top: 20px;
+    color: #7f8c8d;
+  }
+}
+
+.table-container {
+  overflow-x: auto;
+}
+
+.leaves-table {
+  width: 100%;
+
+  .reason-cell {
+    max-width: 300px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .status-badge {
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 500;
+    color: white;
+
+    &.status-pending {
+      background-color: #ff9800;
+    }
+
+    &.status-approved {
+      background-color: #4caf50;
+    }
+
+    &.status-rejected {
+      background-color: #f44336;
+    }
+
+    &.status-cancelled {
+      background-color: #9e9e9e;
+    }
+  }
+
+  .no-data {
+    text-align: center;
+    padding: 60px 20px !important;
+
+    .no-data-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      color: #9e9e9e;
+
+      mat-icon {
+        font-size: 64px;
+        width: 64px;
+        height: 64px;
+      }
+
+      p {
+        margin: 0;
+        font-size: 16px;
+      }
+    }
+  }
+}
+
+mat-paginator {
+  border-top: 1px solid #e0e0e0;
+}

@@ -1,0 +1,73 @@
+<div class="approvals-container">
+  <div class="header">
+    <h1>Leave Approvals</h1>
+    <span class="pending-count">{{ pendingLeaves.length }} Pending</span>
+  </div>
+
+  <div *ngIf="loading" class="loading-container">
+    <mat-spinner diameter="50"></mat-spinner>
+    <p>Loading pending leaves...</p>
+  </div>
+
+  <div *ngIf="!loading && pendingLeaves.length === 0" class="no-data-container">
+    <mat-icon>check_circle</mat-icon>
+    <h3>All caught up!</h3>
+    <p>No pending leave approvals at the moment</p>
+  </div>
+
+  <div *ngIf="!loading && pendingLeaves.length > 0" class="approvals-list">
+    <mat-card *ngFor="let leave of pendingLeaves" class="approval-card">
+      <mat-card-content>
+        <div class="approval-header">
+          <div class="employee-info">
+            <div class="avatar">
+              <mat-icon>person</mat-icon>
+            </div>
+            <div>
+              <h3>{{ leave.employee?.firstName }} {{ leave.employee?.lastName }}</h3>
+              <p class="employee-id">{{ leave.employee?.employeeId }}</p>
+            </div>
+          </div>
+          <span class="leave-type-badge">{{ leave.leaveType.name }}</span>
+        </div>
+
+        <div class="leave-details">
+          <div class="detail-item">
+            <mat-icon>event</mat-icon>
+            <div>
+              <span class="label">Dates</span>
+              <span class="value">{{ formatDate(leave.startDate) }} - {{ formatDate(leave.endDate) }}</span>
+            </div>
+          </div>
+
+          <div class="detail-item">
+            <mat-icon>timer</mat-icon>
+            <div>
+              <span class="label">Duration</span>
+              <span class="value">{{ leave.numberOfDays }} days</span>
+            </div>
+          </div>
+
+          <div class="detail-item full-width">
+            <mat-icon>description</mat-icon>
+            <div>
+              <span class="label">Reason</span>
+              <span class="value">{{ leave.reason }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="approval-actions">
+          <button mat-raised-button (click)="rejectLeave(leave)">
+            <mat-icon>close</mat-icon>
+            Reject
+          </button>
+          <button mat-raised-button color="primary" (click)="approveLeave(leave)">
+            <mat-icon>check</mat-icon>
+            Approve
+          </button>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</div>

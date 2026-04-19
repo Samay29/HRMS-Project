@@ -1,0 +1,38 @@
+﻿node.exe : - Generating browser application bundles (phase: setup)...
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo 
+...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (- Generating br...hase: setu 
+   p)...:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Γ£ö Browser application bundle generation complete.
+Γ£ö Browser application bundle generation complete.
+
+Warning: C:/Users/SIS/OneDrive/Desktop/Project/hrms-project/frontend/src/a
+pp/modules/dashboard/dashboard.component.scss exceeded maximum budget. 
+Budget 2.00 kB was not met by 2.40 kB with a total of 4.40 kB.
+
+Warning: C:/Users/SIS/OneDrive/Desktop/Project/hrms-project/frontend/src/a
+pp/modules/employees/employee-detail/employee-detail.component.scss 
+exceeded maximum budget. Budget 2.00 kB was not met by 3.53 kB with a 
+total of 5.53 kB.
+
+Warning: C:/Users/SIS/OneDrive/Desktop/Project/hrms-project/frontend/src/a
+pp/modules/leave/leave-approvals/leave-approvals.component.scss exceeded 
+maximum budget. Budget 2.00 kB was not met by 790 bytes with a total of 
+2.77 kB.
+
+
+
+Error: C:/Users/SIS/OneDrive/Desktop/Project/hrms-project/frontend/src/app
+/modules/dashboard/dashboard.component.scss exceeded maximum budget. 
+Budget 4.00 kB was not met by 405 bytes with a total of 4.40 kB.
+
+Error: C:/Users/SIS/OneDrive/Desktop/Project/hrms-project/frontend/src/app
+/modules/employees/employee-detail/employee-detail.component.scss 
+exceeded maximum budget. Budget 4.00 kB was not met by 1.53 kB with a 
+total of 5.53 kB.
+
+

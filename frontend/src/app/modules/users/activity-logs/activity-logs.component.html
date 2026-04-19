@@ -1,0 +1,76 @@
+<div class="logs-container" style="padding: 24px;">
+  <div class="header" style="margin-bottom: 24px;">
+    <h1 class="mat-headline-4" style="margin: 0;">System Activity Logs</h1>
+    <p class="text-muted">Review all system data modifications</p>
+  </div>
+
+  <mat-card>
+    <div class="table-header" style="padding: 16px 24px 0;">
+      <mat-form-field appearance="outline" style="width: 100%; max-width: 400px;">
+        <mat-label>Search logs</mat-label>
+        <input matInput (keyup)="applyFilter($event)" placeholder="Ex. UPDATE" #input>
+        <mat-icon matSuffix>search</mat-icon>
+      </mat-form-field>
+    </div>
+
+    <div class="loading-shade" *ngIf="loading" style="display: flex; justify-content: center; padding: 20px;">
+      <mat-spinner diameter="40"></mat-spinner>
+    </div>
+
+    <table mat-table [dataSource]="dataSource" matSort style="width: 100%;" *ngIf="!loading">
+      
+      <ng-container matColumnDef="createdAt">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header> Timestamp </th>
+        <td mat-cell *matCellDef="let log"> {{log.createdAt | date:'short'}} </td>
+      </ng-container>
+
+      <ng-container matColumnDef="action">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header> Action </th>
+        <td mat-cell *matCellDef="let log">
+          <mat-chip [color]="log.action === 'CREATE' ? 'primary' : log.action === 'DELETE' ? 'warn' : 'accent'" selected>
+            {{log.action}}
+          </mat-chip>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="resource">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header> Resource </th>
+        <td mat-cell *matCellDef="let log"> {{log.resource | titlecase}} </td>
+      </ng-container>
+
+      <ng-container matColumnDef="resourceId">
+        <th mat-header-cell *matHeaderCellDef> Target ID </th>
+        <td mat-cell *matCellDef="let log">
+          <span style="font-family: monospace; font-size: 11px;">{{log.resourceId || 'N/A'}}</span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="userId">
+        <th mat-header-cell *matHeaderCellDef> User ID </th>
+        <td mat-cell *matCellDef="let log">
+          <span style="font-family: monospace; font-size: 11px;">{{log.userId}}</span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="details">
+        <th mat-header-cell *matHeaderCellDef> Details </th>
+        <td mat-cell *matCellDef="let log">
+          <div style="max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; color: #666;" [matTooltip]="log.details">
+            {{log.details}}
+          </div>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+      
+      <tr class="mat-row" *matNoDataRow>
+        <td class="mat-cell" colspan="6" style="text-align: center; padding: 20px;">
+          No logs found.
+        </td>
+      </tr>
+    </table>
+
+    <mat-paginator [pageSizeOptions]="[10, 25, 50, 100]" aria-label="Select page of logs"></mat-paginator>
+  </mat-card>
+</div>

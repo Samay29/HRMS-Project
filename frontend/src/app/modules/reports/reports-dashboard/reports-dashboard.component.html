@@ -1,0 +1,84 @@
+<div class="reports-container">
+  <div class="header-actions">
+    <h2>Analytics & Reports Dashboard</h2>
+    <div class="filters">
+      <mat-form-field appearance="outline" class="date-filter">
+        <mat-label>Start Date</mat-label>
+        <input matInput type="date" [(ngModel)]="startDate" (change)="fetchReports()">
+      </mat-form-field>
+      <mat-form-field appearance="outline" class="date-filter">
+        <mat-label>End Date</mat-label>
+        <input matInput type="date" [(ngModel)]="endDate" (change)="fetchReports()">
+      </mat-form-field>
+      <button mat-raised-button color="primary" (click)="exportToExcel()" class="ml-2">
+        <mat-icon>table_view</mat-icon> Export Excel
+      </button>
+      <button mat-raised-button color="accent" (click)="exportToPDF()" class="ml-2">
+        <mat-icon>picture_as_pdf</mat-icon> Export PDF
+      </button>
+    </div>
+  </div>
+
+  <div *ngIf="loading" class="loading-spinner">
+    <mat-spinner diameter="40"></mat-spinner>
+    <p>Crunching numbers...</p>
+  </div>
+
+  <div class="dashboard-content" #pdfContent *ngIf="!loading">
+    
+    <!-- KPI Cards -->
+    <div class="kpi-grid">
+      <mat-card class="kpi-card bg-blue">
+        <mat-card-title>Total Headcount</mat-card-title>
+        <h1>{{ empData.totalHeadcount }}</h1>
+      </mat-card>
+
+      <mat-card class="kpi-card bg-green">
+        <mat-card-title>Total Applications</mat-card-title>
+        <h1>{{ leaveData.totalLeaves }}</h1>
+      </mat-card>
+
+      <mat-card class="kpi-card bg-purple">
+        <mat-card-title>Approved Leaves</mat-card-title>
+        <h1>{{ leaveData.approvedLeaves }}</h1>
+      </mat-card>
+
+      <mat-card class="kpi-card bg-orange">
+        <mat-card-title>Pending Leaves</mat-card-title>
+        <h1>{{ leaveData.pendingApprovals }}</h1>
+      </mat-card>
+    </div>
+
+    <!-- Charts -->
+    <div class="charts-grid mt-4">
+      <mat-card class="chart-card">
+        <mat-card-header style="margin-bottom: 20px;">
+          <mat-card-title>Employee Distribution</mat-card-title>
+        </mat-card-header>
+        <mat-card-content style="display: flex; justify-content: center; max-height: 350px;">
+          <canvas baseChart *ngIf="deptPieData.labels?.length"
+            [data]="deptPieData" 
+            [options]="deptPieOptions" 
+            [type]="'pie'">
+          </canvas>
+          <div *ngIf="!deptPieData.labels?.length" class="empty-chart">No departmental data in range</div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="chart-card">
+        <mat-card-header style="margin-bottom: 20px;">
+          <mat-card-title>Leave Type Utilization</mat-card-title>
+        </mat-card-header>
+        <mat-card-content style="max-height: 400px;">
+          <canvas baseChart *ngIf="leaveBarData.labels?.length"
+            [data]="leaveBarData" 
+            [options]="leaveBarOptions" 
+            [type]="'bar'">
+          </canvas>
+          <div *ngIf="!leaveBarData.labels?.length" class="empty-chart">No leave applied in range</div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+  </div>
+</div>

@@ -1,0 +1,29 @@
+<div class="calendar-container">
+  <div class="calendar-header">
+    <h2>Leave Calendar</h2>
+    <div class="calendar-controls">
+      <button class="nav-btn" (click)="prevMonth()">&#10094;</button>
+      <h3>{{ currentDate | date:'MMMM yyyy' }}</h3>
+      <button class="nav-btn" (click)="nextMonth()">&#10095;</button>
+    </div>
+  </div>
+
+  <div class="calendar-grid">
+    <div class="weekday-header" *ngFor="let day of weekDays">{{ day }}</div>
+    
+    <div class="calendar-day" 
+         *ngFor="let day of daysInMonth" 
+         [class.not-current-month]="!day.isCurrentMonth"
+         [class.today]="isToday(day.date)">
+         
+         <div class="date-number">{{ day.date | date:'d' }}</div>
+         
+         <div class="leaves-container">
+           <div class="leave-chip" *ngFor="let leave of day.leaves" [title]="leave.reason">
+             <span class="employee-name">{{ leave.employee?.firstName }} {{ leave.employee?.lastName }}</span>
+             <span class="leave-type">{{ leave.leaveType.name | slice:0:3 }}</span>
+           </div>
+         </div>
+    </div>
+  </div>
+</div>
